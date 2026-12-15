@@ -1,0 +1,62 @@
+name: Synthetic checkout proof
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pilot/synthetic-checkout-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Run importer unit tests
+        run: node --test qa/synthetic-checkout-import.test.mjs
+      - name: Install locked QA dependencies and Chromium
+        working-directory: qa
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium --only-shell
+      - name: Capture reference and known-discount-loss reports
+        shell: bash
+        run: |
+          mkdir -p proof/raw proof/result
+          for mode in reference drop-discount; do
+            status=0
+            RS_CHECKOUT_FIXTURE="$mode" node qa/node_modules/playwright/cli.js test \
+              -c qa/synthetic-checkout-proof.config.ts \
+              --output="proof/traces/$mode" --reporter=json > "proof/raw/$mode.json" || status=$?
+            printf '%s\n' "$status" > "proof/raw/$mode.exit"
+          done
+          node --input-type=module <<'JS' > proof/raw/provenance.json
+          import { createHash } from 'node:crypto';
+          import { readFileSync } from 'node:fs';
+          const e = process.env;
+          const reports = Object.fromEntries(['reference', 'drop-discount'].map((mode) => [
+            mode, createHash('sha256').update(readFileSync('proof/raw/' + mode + '.json')).digest('hex'),
+          ]));
+          console.log(JSON.stringify({repository:e.GITHUB_REPOSITORY, sha:e.GITHUB_SHA,
+            runId:e.GITHUB_RUN_ID, attempt:e.GITHUB_RUN_ATTEMPT, reports}));
+          JS
+      - name: Classify the proof using the same local importer
+        if: ${{ !cancelled() }}
+        run: node qa/synthetic-checkout-proof/import-actions.mjs proof/raw proof/result
+      - name: Retain only synthetic proof evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: synthetic-checkout-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            proof/raw/
+            proof/result/
+          retention-days: 7
+          if-no-files-found: error
