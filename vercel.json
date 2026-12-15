@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "staging": false
+    }
+  },
+  "buildCommand": "node -e \"console.error('Staging build blocked until its environment is verified.'); process.exit(1)\""
+}

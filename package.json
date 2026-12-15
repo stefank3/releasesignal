@@ -2,14 +2,14 @@
   "name": "stefans-mvp",
   "version": "0.1.0",
   "private": true,
-"scripts": {
-  "dev": "next dev",
-  "build": "prisma migrate deploy && next build",
-  "start": "next start",
-  "lint": "eslint .",
-  "billing:audit-wallet-ledger": "node scripts/auditBillingWalletLedger.mjs",
-  "postinstall": "prisma generate"
-},
+  "scripts": {
+    "dev": "next dev",
+    "build": "node -e \"console.error('Staging build blocked until its environment is verified.'); process.exit(1)\"",
+    "start": "next start",
+    "lint": "eslint .",
+    "billing:audit-wallet-ledger": "node scripts/auditBillingWalletLedger.mjs",
+    "postinstall": "prisma generate"
+  },
   "dependencies": {
     "@auth0/nextjs-auth0": "^4.15.0",
     "@prisma/adapter-pg": "^7.4.0",
@@ -22,7 +22,6 @@
     "prisma": "^7.4.0",
     "react": "19.2.3",
     "react-dom": "19.2.3"
-
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -36,7 +35,7 @@
     "tailwindcss": "^4",
     "typescript": "^5"
   },
-   "engines": {
-      "node": "24.x"
-  } 
+  "engines": {
+    "node": "24.x"
+  }
 }
