@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": false
+  },
+  "buildCommand": "node -e \"console.error('QA checkout candidate cannot deploy'); process.exit(1)\"",
+  "installCommand": "node -e \"console.error('QA checkout candidate cannot deploy'); process.exit(1)\""
+}

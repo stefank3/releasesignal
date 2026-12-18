@@ -4,7 +4,7 @@
   "private": true,
 "scripts": {
   "dev": "next dev",
-  "build": "prisma migrate deploy && next build",
+  "build": "node -e \"console.error('QA checkout candidate cannot deploy'); process.exit(1)\"",
   "start": "next start",
   "lint": "eslint .",
   "billing:audit-wallet-ledger": "node scripts/auditBillingWalletLedger.mjs",

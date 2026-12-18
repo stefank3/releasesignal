@@ -1,12 +1,19 @@
-name: Synthetic checkout proof
+name: Release Signal checkout CI
 
 on:
   workflow_dispatch:
   push:
-    branches: [pilot/synthetic-checkout-proof]
+    branches: [qa/checkout-ci-no-deploy]
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
+
+concurrency:
+  group: checkout-proof-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   proof:
