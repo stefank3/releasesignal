@@ -5,7 +5,7 @@ on:
   push:
     branches: [qa/checkout-ci-no-deploy]
   pull_request:
-    branches: [master]
+    branches: [qa/checkout-ci-no-deploy]
     types: [opened, synchronize, reopened]
 
 permissions:
